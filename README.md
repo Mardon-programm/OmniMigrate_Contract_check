@@ -1,7 +1,11 @@
 # OmniMigrate contract gate (public wedge)
 
+[![test](https://github.com/Mardon-programm/OmniMigrate_Contract_Check/actions/workflows/test.yml/badge.svg)](https://github.com/Mardon-programm/OmniMigrate_Contract_Check/actions/workflows/test.yml)
+
 A 150-line, stdlib-only gate that catches **silent shrinkage** in AI-driven
 migrations: the output compiles and tests pass, but a public function is gone.
+
+Three commands, no install, no dependencies:
 
 ```bash
 python3 checker.py --source examples/legacy.py --output examples/safe.py; echo $?   # 0
