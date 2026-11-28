@@ -55,6 +55,10 @@ or enabling an override exits `2` instead of producing a passing build.
 - sandbox verification, undefined-name checks, and up to three self-heal attempts;
 - self-hosted Enterprise delivery, offline org-bound licenses, SBOM.
 
+The boundary is explicit in [docs/FREE_VS_PAID.md](docs/FREE_VS_PAID.md): this
+repo has no LLM, no network, no organization state, no audit chain and no
+licenses. Those stay in the private product, so the free gate cannot replace it.
+
 Proof on a real repository: the full Zope checkout — 365 files processed,
 343 accepted, 0 contract violations after independent re-validation,
 2 silent top-level deletions caught, 14 self-heal repairs.
@@ -76,9 +80,17 @@ See `examples/report_example.md` for the output.
 
 Публичный гейт: им можно проверить один файл чужой миграции и **прислать готовый
 отчёт** без просьбы о созвоне. Три кода (`0/1/2`) ставятся в CI защищённой ветки.
-Готовые письма, где искать лидов и какие отчёты слать —
-[docs/OUTREACH_WITH_REPORT.md](docs/OUTREACH_WITH_REPORT.md).
+Готовые отчёты для демонстрации: `examples/zope_report.md` (PASS по реальному
+файлу Zope) и `examples/report_example.md` (BLOCK с удалённым символом).
+Граница бесплатного и платного — [docs/FREE_VS_PAID.md](docs/FREE_VS_PAID.md).
 Вопросы и платный пилот: [@mari_programm в Telegram](https://t.me/mari_programm).
+
+## Community
+
+Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md),
+[ROADMAP.md](ROADMAP.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md),
+[SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md).
+Please read the free/paid boundary before opening a PR.
 
 ## License
 

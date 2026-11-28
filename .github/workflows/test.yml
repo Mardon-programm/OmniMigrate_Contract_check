@@ -1,0 +1,26 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  stdlib-gate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Exit codes
+        run: |
+          python checker.py --source examples/legacy.py --output examples/safe.py >/dev/null
+          test $? -eq 0
+          python checker.py --source examples/legacy.py --output examples/shrunk.py >/dev/null 2>&1 || test $? -eq 1
+          python checker.py --source examples/legacy.py --output examples/safe.py --min-line-ratio 0.5 >/dev/null 2>&1 || test $? -eq 2
