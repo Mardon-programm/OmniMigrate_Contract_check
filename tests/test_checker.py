@@ -67,6 +67,23 @@ class GateTests(unittest.TestCase):
                 1,
             )
 
+    def test_reformat_is_not_shrinkage(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "legacy.py"
+            output = root / "modern.py"
+            source.write_text(
+                "from pydantic import (\n    Field,\n)\n\n"
+                "class Platform:\n    x: int = Field(alias=\"X\")\n",
+                encoding="utf-8",
+            )
+            output.write_text(
+                "from pydantic import Field\n\n"
+                "class Platform:\n    x: int = Field(alias=\"X\")\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run("--source", str(source), "--output", str(output)), 0)
+
     def test_protection_cannot_be_disabled(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             policy = Path(tmp) / "policy.json"

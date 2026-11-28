@@ -40,17 +40,22 @@ def public_symbols(source: str) -> set[str]:
 
 
 def logic_lines(source: str) -> int:
-    """Deterministic approximation of executable lines, ignoring boilerplate."""
+    """Count executable AST statements — invariant to formatting and imports.
+
+    A pure reformat (collapsing a multi-line import to one line) must not be
+    reported as shrinkage. Counting raw lines produced exactly that false
+    positive on a real open PR (PySymGym/PySymGym#693), so use the syntax tree.
+    """
+    tree = ast.parse(source)
     count = 0
-    for raw in source.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.Pass)):
             continue
-        if line.startswith(("import ", "from ")):
-            continue
-        if line.startswith(('"""', "'''")) and line.endswith(('"""', "'''")):
-            continue
-        count += 1
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            if isinstance(node.value.value, str):
+                continue  # docstring
+        if isinstance(node, ast.stmt):
+            count += 1
     return count
 
 

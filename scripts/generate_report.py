@@ -36,6 +36,7 @@ def build_report(
     source: Path,
     output: Path,
     policy: dict[str, Any],
+    label: str | None = None,
 ) -> tuple[str, int, int]:
     rows: list[str] = []
     details: list[str] = []
@@ -44,7 +45,7 @@ def build_report(
 
     for original, expected, migrated in collect_pairs(source, output):
         total += 1
-        label = str(original)
+        row_label = label or str(original)
         if migrated is None:
             ok, problems, metrics = False, ["missing-file: " + str(expected)], {}
         else:
@@ -58,14 +59,14 @@ def build_report(
         verdict = "PASS" if ok else "BLOCK"
         ratio = metrics.get("line_ratio", 0.0)
         rows.append(
-            f"| `{label}` | {verdict} | {len(metrics.get('source_symbols', []))} "
+            f"| `{row_label}` | {verdict} | {len(metrics.get('source_symbols', []))} "
             f"→ {len(metrics.get('output_symbols', []))} | "
             f"{metrics.get('source_logic_lines', '-')} → "
             f"{metrics.get('output_logic_lines', '-')} | {ratio} | "
             f"{'; '.join(problems) or '—'} |"
         )
         if not ok:
-            details.append(f"### `{label}`\n\n" + "\n".join(f"- {p}" for p in problems))
+            details.append(f"### `{row_label}`\n\n" + "\n".join(f"- {p}" for p in problems))
 
     blocked = total - accepted
     headline = "PASS" if blocked == 0 and total else "BLOCK"
@@ -104,12 +105,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--name", default="Contract check")
     parser.add_argument("--policy")
     parser.add_argument("--out", help="Write Markdown here (default: stdout)")
+    parser.add_argument("--label", help="File label to show in the report instead of a local path")
     args = parser.parse_args(argv)
 
     try:
         policy = load_policy(args.policy)
         report, accepted, total = build_report(
-            args.name, Path(args.source), Path(args.output), policy
+            args.name, Path(args.source), Path(args.output), policy, args.label
         )
         if args.out:
             Path(args.out).write_text(report, encoding="utf-8")
