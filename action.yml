@@ -1,0 +1,30 @@
+name: 'OmniMigrate contract gate'
+description: 'Fail a migration PR if public symbols were deleted or logic shrank. Stdlib only.'
+author: 'OmniMigrate'
+inputs:
+  source:
+    description: 'Original file before migration'
+    required: true
+  output:
+    description: 'Migrated file to verify'
+    required: true
+  policy:
+    description: 'Optional policy JSON. Can only tighten the built-in floor, never weaken it.'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Verify anti-shrinkage contract
+      shell: bash
+      env:
+        OMNI_SOURCE: ${{ inputs.source }}
+        OMNI_OUTPUT: ${{ inputs.output }}
+        OMNI_POLICY: ${{ inputs.policy }}
+      run: |
+        args=(--source "$OMNI_SOURCE" --output "$OMNI_OUTPUT")
+        if [ -n "$OMNI_POLICY" ]; then args+=(--policy "$OMNI_POLICY"); fi
+        python3 "$GITHUB_ACTION_PATH/checker.py" "${args[@]}"
+branding:
+  icon: 'shield'
+  color: 'green'

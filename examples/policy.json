@@ -1,0 +1,6 @@
+{
+  "contract_enabled": true,
+  "forbid_symbol_deletion": true,
+  "allow_developer_override": false,
+  "min_line_ratio": 0.9
+}

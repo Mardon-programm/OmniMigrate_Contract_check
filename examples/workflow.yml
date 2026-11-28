@@ -1,0 +1,15 @@
+name: migration-contract-gate
+on:
+  pull_request:
+    paths: ['modern/**']
+
+jobs:
+  anti-shrinkage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Mardon-programm/OmniMigrate_Contract_Check@v1
+        with:
+          source: legacy/parser.py
+          output: modern/parser.py
+          policy: .omnimigrate/policy.json
