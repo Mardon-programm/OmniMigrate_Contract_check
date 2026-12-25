@@ -2,10 +2,35 @@
 
 [![test](https://github.com/Mardon-programm/OmniMigrate_Contract_Check/actions/workflows/test.yml/badge.svg)](https://github.com/Mardon-programm/OmniMigrate_Contract_Check/actions/workflows/test.yml)
 
-A 150-line, stdlib-only gate that catches **silent shrinkage** in AI-driven
-migrations: the output compiles and tests pass, but a public function is gone.
+A stdlib-only free tier of the OmniMigrate contract gate that catches **silent
+shrinkage** in AI-driven migrations: the output compiles and tests pass, but a
+public function is gone. Point it at **your own project** — no install, no
+dependencies, no network.
 
-Three commands, no install, no dependencies:
+## Check your own project (free tier)
+
+```bash
+# 1. Before / after directories (your legacy tree vs migrated tree)
+python3 scan.py --source legacy/ --output modern/ --format markdown --out report.md
+
+# 2. Two local git refs — e.g. main vs your migration branch / PR
+python3 scan.py --git-base main --git-head HEAD --out report.md
+
+# 3. Save a local baseline once, then check future migrations against it
+python3 scan.py --fingerprint . --out .omnimigrate-baseline.json
+python3 scan.py --baseline .omnimigrate-baseline.json --source . --out report.md
+```
+
+You get a Markdown or JSON report: every Python file with `PASS`/`BLOCK`,
+public symbols before → after, AST logic lines, ratio and exact findings
+(`missing-symbols`, `line-ratio`, `missing-file`, `syntax-error`). New files
+without a source contract are skipped and counted in the notes.
+
+**Free-tier limits:** up to 100 Python files per run, 256 KB per file,
+single-file AST comparison only (no cross-file context, no self-heal, no
+signed audit chain). Exceeding a limit exits `2` with an actionable message.
+
+Single-file mode (same core gate):
 
 ```bash
 python3 checker.py --source examples/legacy.py --output examples/safe.py; echo $?   # 0
@@ -30,9 +55,10 @@ organization's policy can tighten, never weaken.
 - uses: actions/checkout@v4
 - uses: Mardon-programm/OmniMigrate_Contract_Check@v1
   with:
-    source: legacy/parser.py
-    output: modern/parser.py
+    source: legacy/              # file OR directory
+    output: modern/              # file OR directory
     policy: .omnimigrate/policy.json   # optional
+    report: contract-report.md        # optional
 ```
 
 Or call `checker.py` directly from GitLab CI / Jenkins / pre-commit — it needs
@@ -80,13 +106,17 @@ python3 scripts/generate_report.py \
 
 See `examples/report_example.md` for the output.
 
-## RU — зачем это
+## RU — как пользоваться на своём проекте
 
-Публичный гейт: им можно проверить один файл чужой миграции и **прислать готовый
-отчёт** без просьбы о созвоне. Три кода (`0/1/2`) ставятся в CI защищённой ветки.
-Готовые отчёты для демонстрации: `examples/zope_report.md` (PASS по реальному
-файлу Zope) и `examples/report_example.md` (BLOCK с удалённым символом).
-Граница бесплатного и платного — [docs/FREE_VS_PAID.md](docs/FREE_VS_PAID.md).
+Это не демо, а бесплатная урезанная версия продукта: заходишь, указываешь
+**свой** проект (две папки до/после, две git-ветки или локальный baseline) и
+получаешь готовый отчёт по своим файлам — какие публичные символы пропали,
+где сжалась логика, какие файлы исчезли. Ограничения честные: до 100 файлов,
+256 КБ на файл, только single-file AST-сравнение (без cross-file контекста,
+автофиксов и подписанного аудита). Три кода (`0/1/2`) ставятся в CI защищённой
+ветки. Готовые отчёты для демонстрации: `examples/zope_report.md` и
+`examples/report_example.md`. Граница бесплатного и платного —
+[docs/FREE_VS_PAID.md](docs/FREE_VS_PAID.md).
 Вопросы и платный пилот: [@mari_programm в Telegram](https://t.me/mari_programm).
 
 ## Community

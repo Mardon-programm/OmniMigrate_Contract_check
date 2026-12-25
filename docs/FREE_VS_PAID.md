@@ -5,12 +5,13 @@ on its own, but it deliberately cannot do the things customers pay for.
 
 | Free — `OmniMigrate_Contract_Check`, MIT | Paid — private SaaS / Enterprise |
 | --- | --- |
-| Single-file and directory contract check | Multi-repository orchestration |
+| Single-file, directory tree, git-ref and local-baseline contract check (free cap: 100 files, 256 KB/file) | Multi-repository orchestration, arbitrary repo size |
 | Public top-level symbols + AST statement count | Full fingerprint: symbols, logic, undefined names, sandbox execution |
 | Hard floor `min_line_ratio ≥ 0.75`, policy can only tighten | Pinned per-organization policy snapshots; a job cannot use a weaker policy |
 | Markdown / JSON reports | Anchored append-only audit chain with `valid: true` verification |
 | GitHub Action, stdlib, no network | Self-hosted Docker/Helm, offline org-bound licenses, SSO/SIEM, SLA |
 | Reports for humans | Signed evidence for compliance and protected branches |
+| No cross-file context, no self-healing | Cross-file migration context, self-healing loop, verified PR |
 
 ## Rules that keep the split intact
 

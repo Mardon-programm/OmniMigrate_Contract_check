@@ -24,3 +24,9 @@ jobs:
           test $? -eq 0
           python checker.py --source examples/legacy.py --output examples/shrunk.py >/dev/null 2>&1 || test $? -eq 1
           python checker.py --source examples/legacy.py --output examples/safe.py --min-line-ratio 0.5 >/dev/null 2>&1 || test $? -eq 2
+      - name: Project scan smoke test
+        run: |
+          python scan.py --source examples --output examples --format markdown --out report.md
+          test -s report.md
+          python scan.py --fingerprint examples --out baseline.json
+          python scan.py --baseline baseline.json --source examples

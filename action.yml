@@ -1,15 +1,19 @@
 name: 'OmniMigrate contract gate'
-description: 'Fail a migration PR if public symbols were deleted or logic shrank. Stdlib only.'
+description: 'Fail a migration PR if public symbols were deleted or logic shrank. File or directory, stdlib only.'
 author: 'OmniMigrate'
 inputs:
   source:
-    description: 'Original file before migration'
+    description: 'Original file or directory before migration'
     required: true
   output:
-    description: 'Migrated file to verify'
+    description: 'Migrated file or directory to verify'
     required: true
   policy:
     description: 'Optional policy JSON. Can only tighten the built-in floor, never weaken it.'
+    required: false
+    default: ''
+  report:
+    description: 'Optional path to write a Markdown report'
     required: false
     default: ''
 runs:
@@ -21,10 +25,12 @@ runs:
         OMNI_SOURCE: ${{ inputs.source }}
         OMNI_OUTPUT: ${{ inputs.output }}
         OMNI_POLICY: ${{ inputs.policy }}
+        OMNI_REPORT: ${{ inputs.report }}
       run: |
-        args=(--source "$OMNI_SOURCE" --output "$OMNI_OUTPUT")
+        args=(--source "$OMNI_SOURCE" --output "$OMNI_OUTPUT" --format markdown)
         if [ -n "$OMNI_POLICY" ]; then args+=(--policy "$OMNI_POLICY"); fi
-        python3 "$GITHUB_ACTION_PATH/checker.py" "${args[@]}"
+        if [ -n "$OMNI_REPORT" ]; then args+=(--out "$OMNI_REPORT"); fi
+        python3 "$GITHUB_ACTION_PATH/scan.py" "${args[@]}"
 branding:
   icon: 'shield'
   color: 'green'
