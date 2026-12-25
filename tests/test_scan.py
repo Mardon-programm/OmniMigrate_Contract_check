@@ -76,7 +76,9 @@ class ScanTests(unittest.TestCase):
             self.assertEqual(payload["blocked"], 1)
             by_file = {item["file"]: item for item in payload["results"]}
             self.assertEqual(by_file["app.py"]["verdict"], "PASS")
-            self.assertIn("missing-file", by_file["lib.py"]["problems"])
+            self.assertTrue(
+                any(p.startswith("missing-file") for p in by_file["lib.py"]["problems"])
+            )
 
     def test_baseline_fingerprint_and_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
