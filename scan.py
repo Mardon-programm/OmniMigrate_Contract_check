@@ -108,37 +108,59 @@ def _git_text(ref: str, path: str, cwd: Path) -> str | None:
     return result.stdout.decode("utf-8", errors="replace")
 
 
-def _git_files(ref: str, cwd: Path, prefix: str) -> set[str]:
-    cmd = ["git", "ls-tree", "-r", "--name-only", "-z", ref]
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, check=True)
-    files = set()
-    for raw in result.stdout.split(b"\0"):
-        if not raw:
-            continue
-        name = raw.decode("utf-8", errors="replace")
-        if not name.endswith(".py"):
-            continue
-        if any(part in SKIP_DIRS for part in name.split("/")[:-1]):
-            continue
-        if prefix and not name.startswith(prefix):
-            continue
-        files.add(name)
-    return files
+def _git_allowed(name: str, prefix: str) -> bool:
+    return (
+        name.endswith(".py")
+        and not any(part in SKIP_DIRS for part in name.split("/")[:-1])
+        and (not prefix or name.startswith(prefix))
+    )
 
 
 def pairs_from_git(base: str, head: str, cwd: Path, prefix: str = "") -> tuple[list[Pair], list[str]]:
-    """Compare Python files between two local git refs; no network access."""
-    base_files = _git_files(base, cwd, prefix)
-    head_files = _git_files(head, cwd, prefix)
-    names = sorted(base_files | head_files)
-    pairs = []
-    for name in names:
-        before = _git_text(base, name, cwd) if name in base_files else None
-        after = _git_text(head, name, cwd) if name in head_files else None
-        if before is None and after is not None:
-            continue  # new file has no source contract
-        pairs.append(Pair(name, before, after))
-    notes = [f"{len(head_files - base_files)} new file(s) had no source contract and were skipped"]
+    """Compare changed Python files between two local git refs; no network access.
+
+    Only files changed between base and head are checked, so a small PR in a
+    large repository still fits the free tier. Deleted files are kept as BLOCK
+    (their public contract disappeared); added files have no source contract.
+    """
+    result = subprocess.run(
+        ["git", "diff", "--name-status", "-z", base, head],
+        cwd=cwd,
+        capture_output=True,
+        check=True,
+    )
+    tokens = [t.decode("utf-8", errors="replace") for t in result.stdout.split(b"\0") if t]
+    pairs: list[Pair] = []
+    added = 0
+    i = 0
+    while i < len(tokens):
+        status = tokens[i]
+        i += 1
+        if status.startswith("R") or status.startswith("C"):
+            old, new = tokens[i], tokens[i + 1]
+            i += 2
+            if status.startswith("R") and _git_allowed(old, prefix) and _git_allowed(new, prefix):
+                before = _git_text(base, old, cwd)
+                after = _git_text(head, new, cwd)
+                if before is not None:
+                    pairs.append(Pair(new, before, after))
+            continue
+        path = tokens[i]
+        i += 1
+        if not _git_allowed(path, prefix):
+            continue
+        if status.startswith("A"):
+            added += 1
+            continue
+        if status.startswith("D"):
+            before = _git_text(base, path, cwd)
+            pairs.append(Pair(path, before, None))
+        elif status.startswith("M") or status.startswith("T"):
+            before = _git_text(base, path, cwd)
+            after = _git_text(head, path, cwd)
+            if before is not None:
+                pairs.append(Pair(path, before, after))
+    notes = [f"{added} new file(s) had no source contract and were skipped"] if added else []
     return pairs, notes
 
 

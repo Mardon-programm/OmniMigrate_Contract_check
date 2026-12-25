@@ -64,6 +64,7 @@ class ScanTests(unittest.TestCase):
             git("add", ".")
             git("commit", "-qm", "legacy")
             base = git("rev-parse", "HEAD").stdout.strip()
+            (root / "app.py").write_text("def keep():\n    return 1\n", encoding="utf-8")
             (root / "lib.py").unlink()
             git("add", "-A")
             git("commit", "-qm", "migrated")
@@ -73,7 +74,9 @@ class ScanTests(unittest.TestCase):
             payload = json.loads(result.stdout)
             self.assertEqual(payload["accepted"], 1)
             self.assertEqual(payload["blocked"], 1)
-            self.assertEqual(payload["results"][1]["file"], "lib.py")
+            by_file = {item["file"]: item for item in payload["results"]}
+            self.assertEqual(by_file["app.py"]["verdict"], "PASS")
+            self.assertIn("missing-file", by_file["lib.py"]["problems"])
 
     def test_baseline_fingerprint_and_check(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
