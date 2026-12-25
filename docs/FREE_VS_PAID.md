@@ -5,7 +5,7 @@ on its own, but it deliberately cannot do the things customers pay for.
 
 | Free — `OmniMigrate_Contract_Check`, MIT | Paid — private SaaS / Enterprise |
 | --- | --- |
-| Single-file, directory tree, git-ref and local-baseline contract check (free cap: 100 files, 256 KB/file) | Multi-repository orchestration, arbitrary repo size |
+| Single-file, directory tree, changed-files git-ref and local-baseline contract check (free cap: 100 files, 256 KB/file) | Multi-repository orchestration, arbitrary repo size |
 | Public top-level symbols + AST statement count | Full fingerprint: symbols, logic, undefined names, sandbox execution |
 | Hard floor `min_line_ratio ≥ 0.75`, policy can only tighten | Pinned per-organization policy snapshots; a job cannot use a weaker policy |
 | Markdown / JSON reports | Anchored append-only audit chain with `valid: true` verification |
@@ -49,6 +49,11 @@ The free gate proves the problem exists: it prints `1` when a public function
 disappeared and tests still pass. The paid product proves it to an auditor:
 signed, pinned, self-hosted, per organization. A person who only wants a lint
 rule stays free; a team that must *prove* behaviour was preserved pays.
+
+Try the free tier on a real before/after migration:
+[OmniMigrate_Test_Django2](https://github.com/Mardon-programm/OmniMigrate_Test_Django2)
+(Python 2.7 / Django 2.2 → Python 3.12 / Django 5.2, plus a deliberately
+shrunk AI-style migration that the gate blocks).
 
 Proof used in outreach: full Zope checkout — 365 files, 343 accepted,
 2 silent top-level deletions caught, 14 self-heal repairs.

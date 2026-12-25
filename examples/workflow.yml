@@ -1,7 +1,6 @@
 name: migration-contract-gate
 on:
   pull_request:
-    paths: ['modern/**']
 
 jobs:
   anti-shrinkage:
@@ -10,6 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Mardon-programm/OmniMigrate_Contract_Check@v1
         with:
-          source: legacy/parser.py
-          output: modern/parser.py
-          policy: .omnimigrate/policy.json
+          source: legacy/          # file OR directory
+          output: modern/          # file OR directory
+          policy: .omnimigrate/policy.json  # optional
+          report: contract-report.md        # optional

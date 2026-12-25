@@ -6,6 +6,7 @@ Thanks. This repo is the free, standalone contract gate. Keep it small.
 
 ```bash
 python3 -m unittest discover -s tests -v
+python3 scan.py --source legacy/ --output modern/ --format markdown --out report.md
 python3 checker.py --source examples/legacy.py --output examples/safe.py   # 0
 python3 checker.py --source examples/legacy.py --output examples/shrunk.py  # 1
 ```
