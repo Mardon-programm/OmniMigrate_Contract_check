@@ -64,7 +64,7 @@ class ScanTests(unittest.TestCase):
             git("add", ".")
             git("commit", "-qm", "legacy")
             base = git("rev-parse", "HEAD").stdout.strip()
-            (root / "app.py").write_text("def keep():\n    return 1\n", encoding="utf-8")
+            (root / "app.py").write_text("# migrated\ndef keep():\n    return 1\n", encoding="utf-8")
             (root / "lib.py").unlink()
             git("add", "-A")
             git("commit", "-qm", "migrated")
